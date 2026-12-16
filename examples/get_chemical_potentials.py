@@ -20,7 +20,7 @@ from pymatcalc6.utils import fix_matplotlib_backend, suppressing_stdout
 # QtAgg cannot be used because of clashing DLLs with MatCalc
 fix_matplotlib_backend(alternative_backend="WebAgg")
 
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
 # %%
 

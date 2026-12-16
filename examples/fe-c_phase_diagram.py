@@ -10,6 +10,8 @@
 
 # %%
 
+import contextlib
+
 import numpy as np
 import tqdm
 
@@ -20,7 +22,7 @@ from pymatcalc6.utils import fix_matplotlib_backend, suppressing_stdout
 # QtAgg cannot be used because of clashing DLLs with MatCalc
 fix_matplotlib_backend(alternative_backend="WebAgg")
 
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
 ZERO_FRACTION_THRESHOLD = 1e-9
 
@@ -55,17 +57,14 @@ for temp, carb in tqdm.tqdm(
 ):
     mask = 0
 
-    with suppressing_stdout():
-        try:
-            mc.set_temperature_kelvin(temp)
-            mc.set_element_mole_fraction("C", carb)
-            mc.calculate_equilibrium()
-        except Exception:
-            pass
-        else:
-            for p, phase in enumerate(phases):
-                if mc.get_variable(f"F${phase}") > ZERO_FRACTION_THRESHOLD:
-                    mask |= 1 << p
+    # Points where the equilibrium calculation fails are left with an empty mask
+    with suppressing_stdout(), contextlib.suppress(RuntimeError):
+        mc.set_temperature_kelvin(temp)
+        mc.set_element_mole_fraction("C", carb)
+        mc.calculate_equilibrium()
+        for p, phase in enumerate(phases):
+            if mc.get_variable(f"F${phase}") > ZERO_FRACTION_THRESHOLD:
+                mask |= 1 << p
 
     phase_map_mask.append(mask)
 

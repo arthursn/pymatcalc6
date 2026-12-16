@@ -12,6 +12,7 @@ import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import ClassVar
 
 __all__ = ["MatCalcAPI"]
 
@@ -40,7 +41,7 @@ class MatCalcAPI(ctypes.CDLL):
         argtypes: list[type]
         restype: type
 
-    _registered_functions = [
+    _registered_functions: ClassVar[list[FunctionSpec]] = [
         FunctionSpec(
             name="MCC_InitializeExternalConstChar",
             argtypes=[ctypes.c_char_p, ctypes.c_bool],
@@ -126,9 +127,7 @@ class MatCalcAPI(ctypes.CDLL):
         )
         self.MCCOL_ProcessCommandLineInput(b"set-working-directory ./")
         self.MCCOL_ProcessCommandLineInput(
-            f"set-application-directory {str(self.application_directory)}".encode(
-                "utf-8"
-            )
+            f"set-application-directory {self.application_directory!s}".encode()
         )
 
     def execute_command(self, cmd: str) -> None:
