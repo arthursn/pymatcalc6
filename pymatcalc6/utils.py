@@ -1,17 +1,17 @@
+import contextlib
 import os
 import sys
 import warnings
 from contextlib import contextmanager
 
-__all__ = ["suppressing_stdout", "fix_matplotlib_backend"]
+__all__ = ["fix_matplotlib_backend", "suppressing_stdout"]
 
 STDOUT_FILENO = -1
 STDOUT_DUPLICATE = -1
-try:
+# sys.stdout may be None, closed, or lack a real file descriptor (e.g. in notebooks)
+with contextlib.suppress(AttributeError, OSError, ValueError):
     STDOUT_FILENO = sys.stdout.fileno()
     STDOUT_DUPLICATE = os.dup(STDOUT_FILENO)
-except Exception:
-    pass
 
 
 @contextmanager
@@ -20,7 +20,10 @@ def suppressing_stdout():
     Suppress stdout in context
     """
     if STDOUT_FILENO < 0:
-        warnings.warn("stdout suppression not available in this environment")
+        warnings.warn(
+            "stdout suppression not available in this environment", stacklevel=3
+        )
+        yield
         return
 
     os.close(STDOUT_FILENO)

@@ -7,7 +7,7 @@ authors = [
 ]
 requires-python = ">=3.9"
 
-[project.optional-dependencies]
+[dependency-groups]
 examples = [
     "ipykernel>=6.29.5",
     "matplotlib>=3.9.4",
